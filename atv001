@@ -1,0 +1,51 @@
+public class LampadaSimplesInteligente
+{
+    // Atributos privados (encapsulamento)
+    private string _marca;
+    private readonly TecnologiaLampada _tecnologia;
+    private bool _ligada;
+    private int _brilho;
+
+    // Acesso controlado através de propriedades (somente leitura onde aplicável)
+    public string Marca => _marca;
+    public TecnologiaLampada Tecnologia => _tecnologia;
+    public bool EstaLigada => _ligada;
+    public int BrilhoAtual => _brilho;
+
+    // Construtor obrigatório para inicializar estado
+    public LampadaSimplesInteligente(string marca, TecnologiaLampada tecnologia)
+    {
+        if (string.IsNullOrWhiteSpace(marca))
+            throw new ArgumentException("A marca é obrigatória.", nameof(marca));
+
+        _marca = marca;
+        _tecnologia = tecnologia;     // campo readonly: imutável após criação
+        _ligada = false;               // inicia desligada
+        _brilho = 100;                 // brilho inicial padrão
+    }
+
+    // Método de alternância de estado (ligada <-> desligada)
+    public void Alternar()
+    {
+        _ligada = !_ligada;
+        // O brilho permanece igual ao longo das alternâncias (mantido como último valor configurado)
+    }
+
+    // Ajuste de brilho: apenas se entre 0 e 100 e apenas quando ligada
+    public void AjustarBrilho(int novoBrilho)
+    {
+        if (novoBrilho < 0 || novoBrilho > 100)
+            throw new ArgumentOutOfRangeException(nameof(novoBrilho), "Brilho deve estar entre 0 e 100.");
+
+        if (!_ligada)
+            return; // não altera brilho quando está desligada
+
+        _brilho = novoBrilho;
+    }
+
+    // Sobrescrita de ToString para apresentação
+    public override string ToString()
+    {
+        return $"LampadaSimplesInteligente [Marca={_marca}, Tecnologia={_tecnologia}, Estado={(_ligada ? "Ligada" : "Desligada")}, Brilho={_brilho}]";
+    }
+}
