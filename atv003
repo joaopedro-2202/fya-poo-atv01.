@@ -1,0 +1,71 @@
+using System;
+
+public class ContaUniversitaria
+{
+    // [ ] Encapsulamento: Atributos privados
+    private readonly int _numeroConta; // [ ] Campos Somente Leitura (O número nunca muda)
+    private string _titular;
+    private double _saldo;
+    private double _limiteChequeEspecial;
+
+    // Propriedades para acesso controlado
+    public int NumeroConta => _numeroConta;
+    
+    public string Titular 
+    { 
+        get => _titular; 
+        set => _titular = value; // Permite alteração (ex: casamento)
+    }
+
+    public double Saldo => _saldo; // Apenas leitura externa
+    public double Limite => _limiteChequeEspecial;
+
+    // [ ] Campos Calculados: Não possuem variável própria, derivam de outros valores
+    public double SaldoTotal => _saldo + _limiteChequeEspecial;
+    
+    public string StatusConta => _saldo < 0 ? "Negativo" : "Positivo";
+
+    // [ ] Construtor: Inicialização obrigatória do estado
+    public ContaUniversitaria(int numero, string titular)
+    {
+        if (string.IsNullOrWhiteSpace(titular))
+            throw new ArgumentException("O titular deve ser informado.");
+
+        _numeroConta = numero;
+        _titular = titular;
+        _saldo = 0;               // Saldo inicial conforme requisito
+        _limiteChequeEspecial = 500; // Limite inicial conforme requisito
+    }
+
+    // [ ] Lógica de Negócio: Depósito (apenas valores positivos)
+    public void Depositar(double valor)
+    {
+        if (valor <= 0)
+        {
+            Console.WriteLine("Valor de depósito deve ser positivo.");
+            return;
+        }
+        _saldo += valor;
+    }
+
+    // [ ] Lógica de Negócio: Saque validado pelo SaldoTotal
+    public bool Sacar(double valor)
+    {
+        if (valor <= 0) return false;
+
+        if (valor <= SaldoTotal)
+        {
+            _saldo -= valor;
+            return true;
+        }
+        
+        Console.WriteLine("Saldo insuficiente, mesmo considerando o limite.");
+        return false;
+    }
+
+    // [ ] Sobrescrita: Implementação do ToString()
+    public override string ToString()
+    {
+        return $"Conta: [{_numeroConta}] | Titular: [{_titular}] | Saldo: {_saldo:C} | Limite: {_limiteChequeEspecial:C}";
+    }
+}
