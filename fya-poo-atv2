@@ -1,0 +1,79 @@
+using System;
+
+public class CofreDigital
+{
+    // [ ] Encapsulamento: Atributos privados
+    private readonly string _dono; // [ ] Campos Somente Leitura
+    private string _senha;
+    private bool _estaAberto;
+    private int _tentativasErradas;
+    private const int LIMITE_TENTATIVAS = 3;
+
+    // [ ] Propriedade apenas com get (Acesso controlado)
+    public string Dono => _dono;
+    public bool EstaAberto => _estaAberto;
+
+    // [ ] Campos Calculados: Retorna se o cofre está inutilizável
+    public bool EstaBloqueado => _tentativasErradas >= LIMITE_TENTATIVAS;
+
+    // [ ] Construtor: Inicializa o estado obrigatório
+    public CofreDigital(string dono, string senhaInicial)
+    {
+        if (string.IsNullOrWhiteSpace(senhaInicial))
+            throw new ArgumentException("A senha inicial não pode ser vazia.");
+
+        _dono = dono;
+        _senha = senhaInicial;
+        _estaAberto = false;
+        _tentativasErradas = 0;
+    }
+
+    // [ ] Lógica de Negócio: Método Abrir com validações
+    public string Abrir(string senhaInformada)
+    {
+        if (EstaBloqueado)
+            return "Cofre Bloqueado! Limite de tentativas excedido.";
+
+        if (senhaInformada == _senha)
+        {
+            _estaAberto = true;
+            _tentativasErradas = 0;
+            return "Cofre aberto com sucesso.";
+        }
+        else
+        {
+            _tentativasErradas++;
+            return $"Senha incorreta! Tentativas restantes: {LIMITE_TENTATIVAS - _tentativasErradas}";
+        }
+    }
+
+    public void Fechar()
+    {
+        _estaAberto = false;
+    }
+
+    // [ ] Lógica de Negócio: Troca de senha condicional
+    public bool AlterarSenha(string senhaAntiga, string novaSenha)
+    {
+        if (!_estaAberto)
+        {
+            Console.WriteLine("Erro: O cofre precisa estar aberto para alterar a senha.");
+            return false;
+        }
+
+        if (senhaAntiga == _senha)
+        {
+            _senha = novaSenha;
+            return true;
+        }
+
+        return false;
+    }
+
+    // [ ] Sobrescrita do ToString
+    public override string ToString()
+    {
+        string status = EstaBloqueado ? "BLOQUEADO" : (_estaAberto ? "Aberto" : "Fechado");
+        return $"Cofre de: {_dono} | Estado: {status} | Erros: {_tentativasErradas}";
+    }
+}
