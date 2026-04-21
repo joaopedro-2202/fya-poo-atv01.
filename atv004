@@ -1,0 +1,97 @@
+using System;
+
+public class PersonagemRPG
+{
+    // [ ] Encapsulamento: Atributos privados
+    private readonly string _nome;    // [ ] Campo Somente Leitura (Nome não muda)
+    private readonly string _classe;  // [ ] Campo Somente Leitura (Classe fixa)
+    private int _nivel;
+    private double _vidaMaxima;
+    private double _vidaAtual;
+
+    // Propriedades de acesso (Somente leitura para o exterior)
+    public string Nome => _nome;
+    public string Classe => _classe;
+    public int Nivel => _nivel;
+    public double VidaAtual => _vidaAtual;
+    public double VidaMaxima => _vidaMaxima;
+
+    // [ ] Campo Calculado: Determina o estado de vida sem precisar de um atributo extra
+    public bool EstaVivo => _vidaAtual > 0;
+
+    // [ ] Construtor: Inicialização baseada na Lógica de Negócio
+    public PersonagemRPG(string nome, string classe)
+    {
+        if (string.IsNullOrWhiteSpace(nome))
+            throw new ArgumentException("O personagem precisa de um nome.");
+
+        _nome = nome;
+        _nivel = 1;
+
+        // Lógica de classe (Validação simples de entrada)
+        if (classe.ToLower() == "guerreiro")
+            _vidaMaxima = 150;
+        else if (classe.ToLower() == "mago")
+            _vidaMaxima = 80;
+        else
+            _vidaMaxima = 100; // Padrão para outras classes
+
+        _classe = classe;
+        _vidaAtual = _vidaMaxima; // Começa com vida cheia
+    }
+
+    // [ ] Lógica de Negócio: Receber dano
+    public void ReceberDano(double pontos)
+    {
+        if (pontos < 0) return;
+
+        _vidaAtual -= pontos;
+        if (_vidaAtual < 0) _vidaAtual = 0;
+    }
+
+    // [ ] Lógica de Negócio: Curar (Respeita regra de morte e limite máximo)
+    public void Curar(double pontos)
+    {
+        if (!EstaVivo)
+        {
+            Console.WriteLine($"{_nome} está morto e não pode ser curado!");
+            return;
+        }
+
+        _vidaAtual += pontos;
+        if (_vidaAtual > _vidaMaxima) _vidaAtual = _vidaMaxima;
+    }
+
+    // [ ] Lógica de Negócio: Subir nível (Aumenta vida máxima em 10% e restaura HP)
+    public void SubirNivel()
+    {
+        if (!EstaVivo)
+        {
+            Console.WriteLine($"{_nome} está morto e não pode subir de nível!");
+            return;
+        }
+
+        if (_nivel < 99)
+        {
+            _nivel++;
+            _vidaMaxima *= 1.10; // Aumento de 10%
+            _vidaAtual = _vidaMaxima; // Restaura HP completamente
+        }
+    }
+
+    // Regra de Ouro: Método para ressuscitar
+    public void Ressuscitar()
+    {
+        if (EstaVivo) return;
+        
+        _vidaAtual = 10; // Retorna com o mínimo de vida
+        Console.WriteLine($"{_nome} foi ressuscitado!");
+    }
+
+    // [ ] Sobrescrita: Implementação correta do ToString()
+    public override string ToString()
+    {
+        string status = EstaVivo ? "" : " [MORTO]";
+        return $"{_nome} ({_classe}) - Lvl {_nivel} - HP: {Math.Round(_vidaAtual, 1)}/{Math.Round(_vidaMaxima, 1)}{status}";
+    }
+}
